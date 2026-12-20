@@ -1,0 +1,35 @@
+BEGIN
+SET
+SET
+psql:/workspace/2026/12/20/baseniao/tests/verify.sql:8: NOTICE:  extension "baseniao" already exists, skipping
+CREATE EXTENSION
+psql:/workspace/2026/12/20/baseniao/tests/verify.sql:320: NOTICE:  ALL 18 CORE VERIFICATION GROUPS PASSED
+DO
+CREATE TABLE
+INSERT 0 2
+psql:/workspace/2026/12/20/baseniao/tests/verify.sql:346: NOTICE:  18 GENERATED ALWAYS AS STORED sparkline PASSED (2/2 rows)
+DO
+SELECT 5000
+SET
+SET
+SET
+SET
+                                               QUERY PLAN                                               
+--------------------------------------------------------------------------------------------------------
+ Finalize Aggregate (actual time=8.988..10.392 rows=1.00 loops=1)
+   Buffers: shared hit=140
+   ->  Gather (actual time=8.980..10.385 rows=5.00 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=140
+         ->  Partial Aggregate (actual time=4.908..4.909 rows=1.00 loops=5)
+               Buffers: shared hit=140
+               ->  Parallel Seq Scan on parallel_series (actual time=0.005..0.086 rows=1000.00 loops=5)
+                     Buffers: shared hit=128
+ Planning:
+   Buffers: shared hit=11 read=1
+ Planning Time: 0.080 ms
+ Execution Time: 10.422 ms
+(14 rows)
+
+ROLLBACK

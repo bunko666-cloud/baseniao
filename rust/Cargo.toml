@@ -1,0 +1,32 @@
+[package]
+name = "baseniao"
+version = "0.1.0"
+edition = "2021"
+description = "baseniao (八色鳥) — Pure-Rust In-Database Data Visualization (SVG + PNG) with 16 Curated Themes for PostgreSQL (pgrx)"
+license = "Apache-2.0"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[[bin]]
+name = "pgrx_embed_baseniao"
+path = "./src/bin/pgrx_embed.rs"
+
+[features]
+default = ["pg19"]
+pg19 = ["pgrx/pg19", "pgrx-tests/pg19"]
+pg_test = []
+
+[dependencies]
+pgrx = "=0.19.5"
+serde_json = "1"
+base64 = "0.22"
+resvg = "0.45"
+
+[dev-dependencies]
+pgrx-tests = "=0.19.5"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

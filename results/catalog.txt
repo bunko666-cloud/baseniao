@@ -1,0 +1,21 @@
+CREATE EXTENSION
+         proname          | provolatile | proparallel | proisstrict |                              args                              
+--------------------------+-------------+-------------+-------------+----------------------------------------------------------------
+ baseniao_bar_svg         | i           | s           | t           | labels text[], "values" double precision[], opts jsonb
+ baseniao_boxplot_svg     | i           | s           | t           | groups text[], data jsonb, opts jsonb
+ baseniao_funnel_svg      | i           | s           | t           | stages text[], "values" double precision[], opts jsonb
+ baseniao_grouped_bar_svg | i           | s           | t           | labels text[], series jsonb, opts jsonb
+ baseniao_heatmap_svg     | i           | s           | t           | row_labels text[], col_labels text[], matrix jsonb, opts jsonb
+ baseniao_hist_svg        | i           | s           | t           | "values" double precision[], bins integer, opts jsonb
+ baseniao_line_svg        | i           | s           | t           | labels text[], "values" double precision[], opts jsonb
+ baseniao_multi_line_svg  | i           | s           | t           | labels text[], series jsonb, opts jsonb
+ baseniao_palette         | i           | s           | t           | theme text
+ baseniao_pie_svg         | i           | s           | t           | labels text[], "values" double precision[], opts jsonb
+ baseniao_scatter_svg     | i           | s           | t           | x double precision[], y double precision[], opts jsonb
+ baseniao_sparkline_svg   | i           | s           | t           | "values" double precision[], opts jsonb
+ baseniao_svg_data_uri    | i           | s           | t           | svg text
+ baseniao_svg_to_png      | i           | s           | t           | svg text, scale double precision
+ baseniao_themes          | i           | s           | t           | 
+ baseniao_timeline_svg    | i           | s           | t           | items jsonb, opts jsonb
+(16 rows)
+

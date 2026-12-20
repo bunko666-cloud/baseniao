@@ -1,0 +1,6 @@
+comment = 'baseniao (八色鳥): Pure-Rust In-Database Data Visualization (SVG + PNG) with 16 Curated Themes'
+default_version = '@CARGO_VERSION@'
+module_pathname = '$libdir/baseniao'
+relocatable = false
+superuser = true
+trusted = true
