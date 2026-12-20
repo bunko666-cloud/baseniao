@@ -1,19 +1,7 @@
 # Third-Party Notices
 
-## Embedded Fonts: DejaVu Sans (Regular & Bold)
+## Sarasa Gothic (`SarasaMonoTC-Regular.ttf.gz`, `SarasaMonoTC-Bold.ttf.gz`)
 
-`baseniao` embeds `DejaVuSans.ttf` and `DejaVuSans-Bold.ttf` via `include_bytes!` so that
-`baseniao_svg_to_png` renders crisp typography with zero runtime system-font or C-library dependencies.
-
-- **Upstream**: DejaVu Fonts (https://dejavu-fonts.github.io/)
-- **Copyright**: Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera is a trademark of Bitstream, Inc. DejaVu changes are in public domain.
-- **License**: Bitstream Vera Fonts Copyright / Public Domain
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of the fonts accompanying this license ("Fonts") and associated documentation files (the "Font Software"), to reproduce and distribute the Font Software, including without limitation the rights to use, copy, merge, publish, distribute, and/or sell copies of the Font Software, and to permit persons to whom the Font Software is furnished to do so, subject to the following conditions:
-
-1. The above copyright and trademark notices and this permission notice shall be included in all copies of one or more of the Font Software typefaces.
-2. The Font Software may be modified, altered, or added to, and in particular the designs of glyphs or characters in the Fonts may be modified and additional glyphs or characters may be added to the Fonts, only if the fonts are renamed to names not containing either the words "Bitstream" or the word "Vera".
-3. This License becomes null and void to the extent applicable to Fonts or Font Software that has been modified and is distributed under the "Bitstream Vera" names.
-4. The Font Software may be sold as part of a larger software package but no copy of one or more of the Font Software typefaces may be sold by itself.
-
-THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT.
+- Upstream project: [Sarasa Gothic](https://github.com/be5invis/Sarasa-Gothic) (by Belleve Invis)
+- License: **SIL Open Font License 1.1 (OFL-1.1)**
+- Usage in `baseniao`: Subsetted (`pyftsubset`) to retain Basic Latin, Latin-1 Supplement, General Punctuation, Currency/Technical/Box/Geometric Symbols, CJK Symbols and Punctuation, Hiragana, Katakana, Bopomofo, Halfwidth and Fullwidth Forms, and the full CJK Unified Ideographs block (`U+4E00..U+9FFF`, 20,992 ideographs covering both Traditional Chinese and Simplified Chinese), then gzip-compressed and embedded into `baseniao-core` so PostgreSQL charts and watermarks render CJK text without system font dependencies.

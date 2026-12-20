@@ -4,7 +4,7 @@ use crate::themes::{get_theme, ParamError, Result, Theme};
 use serde_json::Value;
 use std::fmt::Write;
 
-pub const FONT_FAMILY: &str = "DejaVu Sans, sans-serif";
+pub const FONT_FAMILY: &str = "Sarasa Mono TC, sans-serif";
 
 #[derive(Debug, Clone)]
 pub struct ChartOpts {
@@ -133,17 +133,41 @@ pub fn xml_escape(s: &str) -> String {
     out
 }
 
-pub fn truncate_label(s: &str, max_chars: usize) -> String {
-    let count = s.chars().count();
-    if count <= max_chars {
-        s.to_string()
-    } else if max_chars <= 1 {
-        "…".to_string()
+fn char_display_width(c: char) -> usize {
+    let cp = c as u32;
+    if (0x2E80..=0x9FFF).contains(&cp)
+        || (0xF900..=0xFAFF).contains(&cp)
+        || (0xFE10..=0xFE6F).contains(&cp)
+        || (0xFF00..=0xFF60).contains(&cp)
+        || (0xFFE0..=0xFFE6).contains(&cp)
+    {
+        2
     } else {
-        let mut out: String = s.chars().take(max_chars - 1).collect();
-        out.push('…');
-        out
+        1
     }
+}
+
+pub fn truncate_label(s: &str, max_cols: usize) -> String {
+    let total_w: usize = s.chars().map(char_display_width).sum();
+    if total_w <= max_cols {
+        return s.to_string();
+    }
+    if max_cols <= 1 {
+        return "…".to_string();
+    }
+    let budget = max_cols - 1;
+    let mut used = 0;
+    let mut out = String::new();
+    for c in s.chars() {
+        let w = char_display_width(c);
+        if used + w > budget {
+            break;
+        }
+        out.push(c);
+        used += w;
+    }
+    out.push('…');
+    out
 }
 
 /// Format numbers cleanly for axes and data labels.

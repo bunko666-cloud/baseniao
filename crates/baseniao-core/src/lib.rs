@@ -1,4 +1,4 @@
-//! 八色鳥 (baseniao-core) 0.2.0 — Pure-Rust Charting, Image Privacy & QR/Barcode Engine.
+//! 八色鳥 (baseniao-core) 0.2.1 — Pure-Rust Charting, Image Privacy & QR/Barcode Engine.
 //!
 //! Zero PostgreSQL or C dependencies. Shared identically by `baseniao-pg` (PG 19 pgrx)
 //! and `baseniao-cli` (standalone multi-core batch binary).

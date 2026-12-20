@@ -236,4 +236,11 @@ CREATE TABLE metric_trends (
 ## License & Third-Party Notices
 
 - Extension code: **Apache License 2.0** (see [`LICENSE`](LICENSE))
-- Embedded DejaVu Sans fonts: **Bitstream Vera / Public Domain** (see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md))
+- Embedded Sarasa Mono TC fonts (v0.2.1+): **SIL Open Font License 1.1** (see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md))
+
+## v0.2.1 Highlights — Native Traditional & Simplified Chinese Rendering
+
+- Replaced embedded DejaVu Sans with subsetted, gzip-compressed **Sarasa Mono TC** (`Regular` + `Bold`, 4.3 MiB each, covering all 20,992 CJK Unified Ideographs `U+4E00..U+9FFF`, Zhuyin, Kana, and fullwidth punctuation).
+- Charts (`baseniao_*_svg` / `baseniao_svg_to_png`) and image watermarks (`baseniao_img_watermark`) render both Traditional Chinese (正體中文) and Simplified Chinese (简体中文) cleanly with zero system font dependencies.
+- Upgraded SVG label truncation to CJK double-width display-column awareness.
+- Verified on PostgreSQL 19.0 (`baseniao.so` 21 MiB, `baseniao` CLI 15 MiB): live TC+SC bar chart and diagonal watermark PNGs passed visual inspection, and PG 19.0 vs CLI watermark output is 100% SHA-256 bit-identical (`7edc7dc78b72c38aed47bd5ff19bd95156be1b7b1673c577f5d5a18bb63737e4`).

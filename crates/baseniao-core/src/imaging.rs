@@ -219,7 +219,7 @@ pub fn img_resize(
     encode_clean(&resized, out_fmt, quality)
 }
 
-/// Apply a semi-transparent text watermark rendered with embedded DejaVu Sans,
+/// Apply a semi-transparent text watermark rendered with embedded Sarasa Mono TC,
 /// composited cleanly onto the image (strips EXIF on re-encode).
 pub fn img_watermark(bytes: &[u8], label: &str, opts: &Value) -> Result<Vec<u8>> {
     let trimmed = label.trim();
@@ -294,7 +294,7 @@ pub fn img_watermark(bytes: &[u8], label: &str, opts: &Value) -> Result<Vec<u8>>
             let step_y = (h as f64) * 0.32;
             format!(
                 r##"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
-  <g transform="rotate(-30 {cx:.1} {cy:.1})" font-family="DejaVu Sans" font-weight="bold" font-size="{font_size:.0}" text-anchor="middle" dominant-baseline="central">
+  <g transform="rotate(-30 {cx:.1} {cy:.1})" font-family="Sarasa Mono TC" font-weight="bold" font-size="{font_size:.0}" text-anchor="middle" dominant-baseline="central">
     <text x="{cx:.1}" y="{y1:.1}" dx="2" dy="2" fill="#000000" fill-opacity="{shadow_opacity:.3}">{esc_label}</text>
     <text x="{cx:.1}" y="{y1:.1}" fill="{color_hex}" fill-opacity="{opacity:.3}">{esc_label}</text>
     <text x="{cx:.1}" y="{cy:.1}" dx="2" dy="2" fill="#000000" fill-opacity="{shadow_opacity:.3}">{esc_label}</text>
@@ -313,7 +313,7 @@ pub fn img_watermark(bytes: &[u8], label: &str, opts: &Value) -> Result<Vec<u8>>
             let cy = (h as f64) / 2.0;
             format!(
                 r##"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
-  <g font-family="DejaVu Sans" font-weight="bold" font-size="{font_size:.0}" text-anchor="middle" dominant-baseline="central">
+  <g font-family="Sarasa Mono TC" font-weight="bold" font-size="{font_size:.0}" text-anchor="middle" dominant-baseline="central">
     <text x="{cx:.1}" y="{cy:.1}" dx="2" dy="2" fill="#000000" fill-opacity="{shadow_opacity:.3}">{esc_label}</text>
     <text x="{cx:.1}" y="{cy:.1}" fill="{color_hex}" fill-opacity="{opacity:.3}">{esc_label}</text>
   </g>
@@ -327,7 +327,7 @@ pub fn img_watermark(bytes: &[u8], label: &str, opts: &Value) -> Result<Vec<u8>>
             let y = (h as f64) - pad;
             format!(
                 r##"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
-  <g font-family="DejaVu Sans" font-weight="bold" font-size="{font_size:.0}" text-anchor="end">
+  <g font-family="Sarasa Mono TC" font-weight="bold" font-size="{font_size:.0}" text-anchor="end">
     <text x="{x:.1}" y="{y:.1}" dx="1.5" dy="1.5" fill="#000000" fill-opacity="{shadow_opacity:.3}">{esc_label}</text>
     <text x="{x:.1}" y="{y:.1}" fill="{color_hex}" fill-opacity="{opacity:.3}">{esc_label}</text>
   </g>

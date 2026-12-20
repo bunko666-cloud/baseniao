@@ -1,4 +1,4 @@
-//! 八色鳥 (baseniao) 0.2.0 — Standalone Pure-Rust Image Privacy, pHash & QR/Barcode CLI.
+//! 八色鳥 (baseniao) 0.2.1 — Standalone Pure-Rust Image Privacy, pHash & QR/Barcode CLI.
 //!
 //! Shares 100% of its core engine with the PostgreSQL 19 `baseniao` extension
 //! (bit-for-bit identical output) and adds multi-core `batch` directory processing.
@@ -81,7 +81,7 @@ enum Commands {
         #[arg(long, default_value = "{}")]
         opts: String,
     },
-    /// Apply a semi-transparent text watermark (embedded DejaVu Sans, strips EXIF)
+    /// Apply a semi-transparent text watermark (embedded Sarasa Mono TC, strips EXIF)
     ImgWatermark {
         /// Input image file
         input: PathBuf,

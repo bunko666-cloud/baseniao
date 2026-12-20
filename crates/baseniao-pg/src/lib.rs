@@ -1,4 +1,4 @@
-//! 八色鳥 (baseniao) 0.2.0 — PostgreSQL 19 pgrx Extension Wrapper.
+//! 八色鳥 (baseniao) 0.2.1 — PostgreSQL 19 pgrx Extension Wrapper.
 //!
 //! 29 IMMUTABLE + PARALLEL SAFE pure functions delegating 100% of logic to `baseniao-core`:
 //!   - Group A (12): SVG chart generators (line, multi_line, bar, grouped_bar, scatter, hist,
@@ -294,9 +294,9 @@ mod unit_tests {
     #[test]
     fn test_v010_themes_and_v020_codes_via_core() {
         assert_eq!(themes::THEMES.len(), 16);
-        let qr = codes::qr_png("baseniao v0.2.0", &json!({})).unwrap();
+        let qr = codes::qr_png("baseniao v0.2.1", &json!({})).unwrap();
         let dec = codes::qr_decode(&qr).unwrap();
         assert_eq!(dec["count"], 1);
-        assert_eq!(dec["items"][0]["payload"], "baseniao v0.2.0");
+        assert_eq!(dec["items"][0]["payload"], "baseniao v0.2.1");
     }
 }

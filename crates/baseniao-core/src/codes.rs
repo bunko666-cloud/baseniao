@@ -450,7 +450,7 @@ pub fn barcode_svg(code: &str, symbology: &str, opts: &Value) -> Result<String> 
         let cx = (total_w as f64) / 2.0;
         let ty = margin + height + 16;
         format!(
-            r#"<text x="{cx:.1}" y="{ty}" text-anchor="middle" font-family="DejaVu Sans" font-size="13" fill="{fg_hex}">{}</text>"#,
+            r#"<text x="{cx:.1}" y="{ty}" text-anchor="middle" font-family="Sarasa Mono TC" font-size="13" fill="{fg_hex}">{}</text>"#,
             xml_escape(&label)
         )
     } else {
@@ -462,7 +462,7 @@ pub fn barcode_svg(code: &str, symbology: &str, opts: &Value) -> Result<String> 
     ))
 }
 
-/// Generate a crisp 1D barcode PNG (Code 128 or EAN-13) with embedded DejaVu Sans text.
+/// Generate a crisp 1D barcode PNG (Code 128 or EAN-13) with embedded Sarasa Mono TC text.
 pub fn barcode_png(code: &str, symbology: &str, opts: &Value) -> Result<Vec<u8>> {
     let svg = barcode_svg(code, symbology, opts)?;
     svg_to_png(&svg, 2.0)
