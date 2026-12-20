@@ -163,7 +163,7 @@ baseniao qr-decode twqr.png
 
 | Function Signature | Return | Description |
 | :--- | :--- | :--- |
-| `baseniao_svg_to_png(svg text, scale float8 DEFAULT 2.0)` | `bytea` | Pure-Rust `resvg` + `tiny-skia` PNG rasterizer with embedded DejaVu Sans fonts |
+| `baseniao_svg_to_png(svg text, scale float8 DEFAULT 2.0)` | `bytea` | Pure-Rust `resvg` + `tiny-skia` PNG rasterizer with embedded Sarasa Mono TC fonts (20,992 CJK ideographs) |
 | `baseniao_svg_data_uri(svg text)` | `text` | Base64 `data:image/svg+xml;base64,...` URI for direct HTML / Markdown embedding |
 | `baseniao_palette(theme text DEFAULT 'pitta_nympha')` | `jsonb` | Returns full color palette and surface tokens for the requested theme |
 | `baseniao_themes()` | `jsonb` | Lists all 16 built-in themes with categories and display names |
@@ -176,7 +176,7 @@ baseniao qr-decode twqr.png
 | `baseniao_img_inspect(img bytea)` | `jsonb` | Inspect format, width, height, color_type, byte_len, `has_exif`, `exif_tag_count`, `has_gps`, and `sha256` |
 | `baseniao_img_strip_exif(img bytea, opts jsonb DEFAULT '{}')` | `bytea` | Clean re-encode stripping all EXIF/GPS/XMP/IPTC metadata (`format`: `png`/`jpeg`/`webp`, `quality`: 1..100) |
 | `baseniao_img_resize(img bytea, max_width int, max_height int, opts jsonb DEFAULT '{}')` | `bytea` | Aspect-ratio-preserving Lanczos3 resize/thumbnail with EXIF stripping |
-| `baseniao_img_watermark(img bytea, label text, opts jsonb DEFAULT '{}')` | `bytea` | Semi-transparent text watermark via embedded DejaVu Sans (`position`: `diagonal`/`bottom_right`/`center`, `opacity`, `color`) |
+| `baseniao_img_watermark(img bytea, label text, opts jsonb DEFAULT '{}')` | `bytea` | Semi-transparent text watermark via embedded Sarasa Mono TC (`position`: `diagonal`/`bottom_right`/`center`, `opacity`, `color`) |
 | `baseniao_img_phash(img bytea)` | `text` | 64-bit DCT perceptual hash as 16-char lowercase hex |
 | `baseniao_img_phash_distance(hash_a text, hash_b text)` | `int` | Hamming distance (0..64) between two 64-bit perceptual hashes |
 
@@ -188,7 +188,7 @@ baseniao qr-decode twqr.png
 | `baseniao_qr_png(payload text, opts jsonb DEFAULT '{}')` | `bytea` | Crisp pixel-exact PNG QR code |
 | `baseniao_qr_decode(img bytea)` | `jsonb` | Pure-Rust `rqrr` QR decoder returning `{count, items: [{payload, version, ec_level}]}` |
 | `baseniao_barcode_svg(code text, symbology text DEFAULT 'code128', opts jsonb DEFAULT '{}')` | `text` | 1D barcode SVG supporting `code128` and `ean13` (with checksum validation & human-readable text) |
-| `baseniao_barcode_png(code text, symbology text DEFAULT 'code128', opts jsonb DEFAULT '{}')` | `bytea` | 1D barcode PNG rendered with embedded DejaVu Sans |
+| `baseniao_barcode_png(code text, symbology text DEFAULT 'code128', opts jsonb DEFAULT '{}')` | `bytea` | 1D barcode PNG rendered with embedded Sarasa Mono TC |
 | `baseniao_tw_einvoice_qr_png(invoice_no, roc_date, random_code, sales_amt, total_amt, buyer_ubn, seller_ubn, opts)` | `bytea` | Validates Taiwan MOF 統一發票左 QR 77-char fixed header (+ optional `aes_cipher` / `items`) and renders scannable PNG |
 | `baseniao_twqr_png(bank_code text, account text, amount int DEFAULT NULL, memo text DEFAULT NULL, opts jsonb DEFAULT '{}')` | `bytea` | Generates Taiwan TWQR (`TWQRP://...`) payment QR PNG, round-trip decodable by `baseniao_qr_decode` |
 
