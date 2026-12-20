@@ -16,8 +16,8 @@ env:
   APT_OPTS: -o APT::Keep-Downloaded-Packages=true -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
 
 jobs:
-  rust-unit-tests:
-    name: Rust unit tests (PG 19 headers)
+  workspace-ci:
+    name: Workspace tests, CLI release build & SQL contract (PG 19 headers)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -56,9 +56,28 @@ jobs:
           sudo chown -R "$(id -u):$(id -g)" ~/apt-cache
           du -sh ~/apt-cache || true
 
-      - name: Check metadata and run Rust unit tests
+      - name: Verify SQL schema contract (29 IMMUTABLE PARALLEL SAFE functions)
+        run: |
+          fn_count=$(grep -c '^CREATE  FUNCTION "baseniao_' sql/baseniao--0.2.0.sql)
+          pure_count=$(grep -c '^IMMUTABLE .*PARALLEL SAFE$' sql/baseniao--0.2.0.sql)
+          echo "sql/baseniao--0.2.0.sql -> SQL functions: $fn_count, pure contracts: $pure_count"
+          test "$fn_count" -eq 29
+          test "$pure_count" -eq 29
+          test -f sql/baseniao--0.1.0.sql
+          test -f sql/baseniao--0.1.0--0.2.0.sql
+
+      - name: Run full workspace tests (zero warnings)
         env:
           PGRX_PG_CONFIG_PATH: /usr/lib/postgresql/19/bin/pg_config
+          RUSTFLAGS: "-D warnings"
         run: |
-          cargo metadata --manifest-path rust/Cargo.toml --format-version 1 > /dev/null
-          cargo test --manifest-path rust/Cargo.toml --lib
+          cargo metadata --format-version 1 > /dev/null
+          cargo test --workspace
+
+      - name: Build standalone baseniao CLI (release)
+        env:
+          RUSTFLAGS: "-D warnings"
+        run: |
+          cargo build --release -p baseniao-cli
+          ./target/release/baseniao --version
+          ./target/release/baseniao batch --help > /dev/null

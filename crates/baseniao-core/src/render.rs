@@ -60,6 +60,27 @@ pub fn svg_to_png(svg: &str, scale: f64) -> Result<Vec<u8>> {
         .map_err(|e| ParamError(format!("PNG encoding failed: {e}")))
 }
 
+/// Render an SVG overlay directly into a premultiplied RGBA buffer of exact `width x height`.
+pub(crate) fn render_svg_overlay_rgba(svg: &str, width: u32, height: u32) -> Result<Vec<u8>> {
+    if width == 0 || height == 0 || width > 16384 || height > 16384 {
+        return Err(ParamError(format!(
+            "overlay dimensions ({width}x{height}) out of supported range [1..16384]"
+        )));
+    }
+    let mut opt = usvg::Options::default();
+    opt.fontdb = embedded_font_db();
+    opt.font_family = "DejaVu Sans".to_string();
+
+    let tree = usvg::Tree::from_str(svg, &opt)
+        .map_err(|e| ParamError(format!("invalid watermark SVG: {e}")))?;
+
+    let mut pixmap = tiny_skia::Pixmap::new(width, height)
+        .ok_or_else(|| ParamError(format!("failed to allocate overlay pixmap ({width}x{height})")))?;
+
+    resvg::render(&tree, tiny_skia::Transform::identity(), &mut pixmap.as_mut());
+    Ok(pixmap.take())
+}
+
 pub fn svg_data_uri(svg: &str) -> Result<String> {
     if svg.trim().is_empty() {
         return Err(ParamError("svg input must not be empty".into()));

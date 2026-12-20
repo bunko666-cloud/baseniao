@@ -1,0 +1,72 @@
+BEGIN
+SET
+SET
+psql:/workspace/2026/12/20/baseniao_v020/repo/tests/verify_v020.sql:5: NOTICE:  extension "baseniao" already exists, skipping
+CREATE EXTENSION
+psql:/workspace/2026/12/20/baseniao_v020/repo/tests/verify_v020.sql:23: NOTICE:  01 pg_proc audit PASSED: 29/29 functions IMMUTABLE + PARALLEL SAFE
+DO
+psql:/workspace/2026/12/20/baseniao_v020/repo/tests/verify_v020.sql:107: NOTICE:  02 img_inspect BEFORE PASSED: format=jpeg, 640x400, has_exif=true, exif_tags=7, has_gps=true
+psql:/workspace/2026/12/20/baseniao_v020/repo/tests/verify_v020.sql:107: NOTICE:  03 img_strip_exif AFTER PASSED: format=jpeg, bytes=22752->21057, has_exif=false, exif_tags=0, has_gps=false
+psql:/workspace/2026/12/20/baseniao_v020/repo/tests/verify_v020.sql:107: NOTICE:  04 img_resize PASSED: 640x400 -> 320x200, has_exif=false
+psql:/workspace/2026/12/20/baseniao_v020/repo/tests/verify_v020.sql:107: NOTICE:  05 img_watermark PASSED: png_bytes=131725
+psql:/workspace/2026/12/20/baseniao_v020/repo/tests/verify_v020.sql:107: NOTICE:  06 img_phash PASSED: orig=f4b4315aca691b96 same=0 recomp=0 resize=0 distinct=30
+DO
+psql:/workspace/2026/12/20/baseniao_v020/repo/tests/verify_v020.sql:171: NOTICE:  07 qr_png -> qr_decode PASSED: version=3, ec=M, payload=https://bunko666-cloud.github.io/baseniao/
+psql:/workspace/2026/12/20/baseniao_v020/repo/tests/verify_v020.sql:171: NOTICE:  08 barcodes PASSED: code128_png=54989 bytes, ean13_png=39280 bytes
+psql:/workspace/2026/12/20/baseniao_v020/repo/tests/verify_v020.sql:171: NOTICE:  09 tw_einvoice_qr_png -> qr_decode PASSED: payload_len=113
+psql:/workspace/2026/12/20/baseniao_v020/repo/tests/verify_v020.sql:171: NOTICE:  10 twqr_png -> qr_decode PASSED: payload=TWQRP://%E5%80%8B%E4%BA%BA%E8%BD%89%E5%B8%B3/158/02/V1?D5=004&D6=0000001234567890&D10=901&D1=50000&D9=Coffee
+DO
+psql:/workspace/2026/12/20/baseniao_v020/repo/tests/verify_v020.sql:206: NOTICE:  11 SQLSTATE 22023 validation PASSED (4/4)
+DO
+SELECT 8
+         op         |                              sha256                              
+--------------------+------------------------------------------------------------------
+ barcode_code128    | 2d9390c162987d2a1552828eff8cc8a373745a957f85a7113f483afa5e261d2b
+ barcode_ean13      | a0dfdc9a31163006a70b49d423590c47327eb17cd5226667f64b0796dee82f62
+ img_resize_320     | 1cbd270067cc309959b59f48acdd7ce8fec6cd1d5b2d7737b9ef6215b91dd099
+ img_strip_exif_jpg | a8e0476ca3f6fd6540b1bb440322478d86eef94c2b2a2deef5d59d202e362c86
+ img_watermark_diag | 91d950b3dc9294141ef7dade0da4505902e4c45d884cd4d46a2f960d8d22b318
+ qr_png             | ad70bb8e4b9ce6aa62751e7928fbaf42f481194c9592209d7c0fdd614d4e6042
+ tw_einvoice_qr     | 45762d2897d53b92853b6d44620fccd696ed9e68b1917ced4c00f6f8986a1e5a
+ twqr_png           | 562d895a2d6fdf2f5e4a2305a5ab2e1b2ddc6e85a35e5ffef32d87b07247ed67
+(8 rows)
+
+psql:/workspace/2026/12/20/baseniao_v020/repo/tests/verify_v020.sql:237: NOTICE:  table "qr_bench" does not exist, skipping
+DROP TABLE
+SELECT 1000
+ANALYZE
+SET
+SET
+SET
+SET
+                                                              QUERY PLAN                                                              
+--------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=21.67..21.68 rows=1 width=8) (actual time=169.018..170.731 rows=1.00 loops=1)
+   Buffers: shared hit=16
+   ->  Gather  (cost=21.65..21.66 rows=3 width=8) (actual time=166.748..170.726 rows=4.00 loops=1)
+         Workers Planned: 3
+         Workers Launched: 3
+         Buffers: shared hit=16
+         ->  Partial Aggregate  (cost=21.65..21.66 rows=1 width=8) (actual time=141.880..141.881 rows=1.00 loops=4)
+               Buffers: shared hit=16
+               ->  Parallel Seq Scan on qr_bench  (cost=0.00..19.23 rows=323 width=50) (actual time=0.009..0.043 rows=250.00 loops=4)
+                     Buffers: shared hit=16
+ Planning:
+   Buffers: shared hit=11
+ Planning Time: 0.047 ms
+ Execution Time: 170.754 ms
+(14 rows)
+
+SET
+                                                    QUERY PLAN                                                     
+-------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=33.50..33.51 rows=1 width=8) (actual time=565.831..565.834 rows=1.00 loops=1)
+   Buffers: shared hit=16
+   ->  Seq Scan on qr_bench  (cost=0.00..26.00 rows=1000 width=50) (actual time=0.008..0.150 rows=1000.00 loops=1)
+         Buffers: shared hit=16
+ Planning Time: 0.029 ms
+ Execution Time: 565.858 ms
+(6 rows)
+
+DROP TABLE
+COMMIT

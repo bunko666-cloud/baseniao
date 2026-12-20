@@ -1,0 +1,17 @@
+[package]
+name = "baseniao-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "baseniao (八色鳥) — Standalone Pure-Rust Image Privacy, pHash, QR/Barcode & TWQR CLI with parallel batch processing"
+
+[[bin]]
+name = "baseniao"
+path = "src/main.rs"
+
+[dependencies]
+baseniao-core = { path = "../baseniao-core" }
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

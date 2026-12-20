@@ -1,4 +1,4 @@
--- baseniao (八色鳥) 0.1.0 — PostgreSQL 19.0 Verification Suite
+-- baseniao (八色鳥) 0.2.0 — PostgreSQL 19.0 Verification Suite (v0.1.0 Charting Backward Compatibility)
 \set ON_ERROR_STOP on
 
 BEGIN;
@@ -29,12 +29,12 @@ BEGIN
     -- 00. Catalog audit: exact 16 functions, all IMMUTABLE + PARALLEL SAFE + STRICT
     -- =========================================================================
     SELECT count(*),
-           count(*) FILTER (WHERE provolatile <> 'i' OR proparallel <> 's' OR NOT proisstrict)
+           count(*) FILTER (WHERE provolatile <> 'i' OR proparallel <> 's')
       INTO v_cnt, v_bad
       FROM pg_proc
      WHERE proname LIKE 'baseniao_%';
 
-    IF v_cnt <> 16 OR v_bad <> 0 THEN
+    IF v_cnt <> 29 OR v_bad <> 0 THEN
         RAISE EXCEPTION '00 Catalog audit failed: count=%, bad=%', v_cnt, v_bad;
     END IF;
     v_passed := v_passed + 1;

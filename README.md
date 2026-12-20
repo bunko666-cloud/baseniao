@@ -1,10 +1,10 @@
-# 八色鳥 baseniao (v0.1.0)
+# 八色鳥 baseniao (v0.2.0)
 
 ![baseniao Hero](assets/baseniao-hero.jpg)
 
 ![baseniao Logo](assets/baseniao-logo.jpg)
 
-**Pure-Rust In-Database Data Visualization (SVG + PNG) for PostgreSQL 19 (`pgrx 0.19.5`)** — #14 in the Taiwan Wildlife PostgreSQL Extension Series (*Pitta nympha*, Fairy Pitta / 仙八色鶇).
+**Pure-Rust In-Database Data Visualization, Image Privacy/pHash & QR/Barcode/TWQR Engine for PostgreSQL 19 (`pgrx 0.19.5`) + Standalone Multi-Core CLI** — #14 in the Taiwan Wildlife PostgreSQL Extension Series (*Pitta nympha*, Fairy Pitta / 仙八色鶇).
 
 ## Why Rust-Only (No Portable PL/pgSQL Twin)
 
@@ -14,7 +14,7 @@ High-resolution vector layout, anti-aliased rasterization, glyph shaping, and PN
 
 - **Zero external C or system-font dependencies**: No Cairo, no Fontconfig, no ImageMagick, no headless browser—compiles cleanly on both `x86_64` and `ARM64`.
 - **In-memory end-to-end analytics**: Complete the full pipeline—cleaning, aggregation, statistical modeling, and direct chart rendering—inside PostgreSQL memory without serializing rows out to Python or external BI servers.
-- **Pure functional contract**: All **16 public functions** are strictly `IMMUTABLE`, `PARALLEL SAFE`, and `STRICT`, enabling direct use inside `GENERATED ALWAYS AS (...) STORED` columns, expression indexes, and multi-worker Parallel Queries.
+- **Pure functional contract**: All **29 public functions** are strictly `IMMUTABLE` and `PARALLEL SAFE`, enabling direct use inside `GENERATED ALWAYS AS (...) STORED` columns, expression indexes, and multi-worker Parallel Queries.
 
 ## Live PostgreSQL 19.0 Gallery
 
@@ -113,7 +113,34 @@ Query all themes at runtime with `SELECT baseniao_themes();` or inspect any pale
 | **Japanese (日系美學)** | `sakura` | Sakura (櫻吹雪) | `#FFF9FA` |
 | **Japanese (日系美學)** | `sumi` | Sumi (水墨朱印) | `#FAFAF8` |
 
-## 16 Public Functions (`IMMUTABLE STRICT PARALLEL SAFE`)
+## What Is New in v0.2.0 (3-Crate Workspace + Standalone CLI)
+
+`baseniao v0.2.0` refactors the codebase into a clean **3-crate Cargo workspace** with zero C dependencies:
+
+1. `crates/baseniao-core`: Pure-Rust engine (SVG/PNG charting, image EXIF/GPS privacy, resize, watermark, 64-bit pHash, QR SVG/PNG/decode, Code 128, EAN-13, Taiwan MOF E-Invoice Left QR, TWQR).
+2. `crates/baseniao-pg`: Thin `pgrx 0.19.5` PostgreSQL 19 wrapper exposing all **29 `IMMUTABLE PARALLEL SAFE`** functions with SQLSTATE `22023` parameter validation.
+3. `crates/baseniao-cli`: Standalone `baseniao` binary (zero PostgreSQL dependency) with multi-core `batch` directory processing and pre-built **macOS ARM64 / macOS x86_64 / Linux x86_64** releases.
+
+### v0.2.0 Visual Samples (Bit-Identical Between PG 19.0 & CLI)
+
+| Diagonal Watermark (EXIF Stripped) | Code 128 Barcode | Taiwan E-Invoice Left QR | Taiwan TWQR Payment QR |
+| :---: | :---: | :---: | :---: |
+| ![Watermarked Sample](assets/v020/watermarked.png) | ![Code 128 Sample](assets/v020/barcode_code128.png) | ![Taiwan E-Invoice QR](assets/v020/tw_einvoice_qr.png) | ![TWQR Sample](assets/v020/twqr_payment.png) |
+
+### Standalone CLI Quick Start
+
+Download pre-built binaries from [Releases (v0.2.0)](https://github.com/bunko666-cloud/baseniao/releases/tag/v0.2.0) and see the full guide in [`docs/CLI_GUIDE.md`](docs/CLI_GUIDE.md):
+
+```bash
+# Strip EXIF/GPS across an entire photo tree in parallel
+baseniao batch img-strip-exif ./raw_photos -r -o ./clean_photos -j 4 --report-json ./report.json
+
+# Generate a Taiwan TWQR payment QR and verify round-trip decoding
+baseniao twqr-png --bank-code 004 --account 001234567890 --amount 500 --memo "Coffee" -o twqr.png
+baseniao qr-decode twqr.png
+```
+
+## 29 Public Functions (`IMMUTABLE PARALLEL SAFE`)
 
 ### Chart Generators (SVG `text`)
 
@@ -140,6 +167,30 @@ Query all themes at runtime with `SELECT baseniao_themes();` or inspect any pale
 | `baseniao_svg_data_uri(svg text)` | `text` | Base64 `data:image/svg+xml;base64,...` URI for direct HTML / Markdown embedding |
 | `baseniao_palette(theme text DEFAULT 'pitta_nympha')` | `jsonb` | Returns full color palette and surface tokens for the requested theme |
 | `baseniao_themes()` | `jsonb` | Lists all 16 built-in themes with categories and display names |
+
+
+### Group E: Image Privacy, Resize, Watermark & Perceptual Hash (6 functions)
+
+| Function Signature | Return | Description |
+| :--- | :--- | :--- |
+| `baseniao_img_inspect(img bytea)` | `jsonb` | Inspect format, width, height, color_type, byte_len, `has_exif`, `exif_tag_count`, `has_gps`, and `sha256` |
+| `baseniao_img_strip_exif(img bytea, opts jsonb DEFAULT '{}')` | `bytea` | Clean re-encode stripping all EXIF/GPS/XMP/IPTC metadata (`format`: `png`/`jpeg`/`webp`, `quality`: 1..100) |
+| `baseniao_img_resize(img bytea, max_width int, max_height int, opts jsonb DEFAULT '{}')` | `bytea` | Aspect-ratio-preserving Lanczos3 resize/thumbnail with EXIF stripping |
+| `baseniao_img_watermark(img bytea, label text, opts jsonb DEFAULT '{}')` | `bytea` | Semi-transparent text watermark via embedded DejaVu Sans (`position`: `diagonal`/`bottom_right`/`center`, `opacity`, `color`) |
+| `baseniao_img_phash(img bytea)` | `text` | 64-bit DCT perceptual hash as 16-char lowercase hex |
+| `baseniao_img_phash_distance(hash_a text, hash_b text)` | `int` | Hamming distance (0..64) between two 64-bit perceptual hashes |
+
+### Group F: Barcodes, QR Codes, Taiwan E-Invoice & TWQR (7 functions)
+
+| Function Signature | Return | Description |
+| :--- | :--- | :--- |
+| `baseniao_qr_svg(payload text, opts jsonb DEFAULT '{}')` | `text` | Crisp deterministic SVG QR code (`size`, `ec_level` L/M/Q/H, `fg`, `bg`, `margin`) |
+| `baseniao_qr_png(payload text, opts jsonb DEFAULT '{}')` | `bytea` | Crisp pixel-exact PNG QR code |
+| `baseniao_qr_decode(img bytea)` | `jsonb` | Pure-Rust `rqrr` QR decoder returning `{count, items: [{payload, version, ec_level}]}` |
+| `baseniao_barcode_svg(code text, symbology text DEFAULT 'code128', opts jsonb DEFAULT '{}')` | `text` | 1D barcode SVG supporting `code128` and `ean13` (with checksum validation & human-readable text) |
+| `baseniao_barcode_png(code text, symbology text DEFAULT 'code128', opts jsonb DEFAULT '{}')` | `bytea` | 1D barcode PNG rendered with embedded DejaVu Sans |
+| `baseniao_tw_einvoice_qr_png(invoice_no, roc_date, random_code, sales_amt, total_amt, buyer_ubn, seller_ubn, opts)` | `bytea` | Validates Taiwan MOF 統一發票左 QR 77-char fixed header (+ optional `aes_cipher` / `items`) and renders scannable PNG |
+| `baseniao_twqr_png(bank_code text, account text, amount int DEFAULT NULL, memo text DEFAULT NULL, opts jsonb DEFAULT '{}')` | `bytea` | Generates Taiwan TWQR (`TWQRP://...`) payment QR PNG, round-trip decodable by `baseniao_qr_decode` |
 
 ## Quick SQL Examples
 
@@ -168,13 +219,19 @@ CREATE TABLE metric_trends (
 );
 ```
 
-## Verification Summary (PostgreSQL 19.0)
+## Verification Summary (PostgreSQL 19.0 & Standalone CLI, v0.2.0)
 
-- **Environment**: `PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1)`, `x86_64`, `pgrx 0.19.5`, `baseniao.so` (`8.8 MiB`, release LTO thin)
-- **Rust unit tests**: **7/7 passed** (`cargo test --manifest-path rust/Cargo.toml --lib`)
-- **PG 19.0 live verification (`tests/verify.sql`)**: **18/18 core verification groups passed**, including `GENERATED ALWAYS AS (...) STORED` sparklines (2/2 rows)
-- **Parallel Query**: **5,000 sparklines** aggregated across **4 Parallel Workers** in **10.422 ms** (`Workers Planned: 4, Workers Launched: 4`)
-- **Catalog check**: 16/16 functions verified `provolatile = 'i'`, `proparallel = 's'`, `proisstrict = true`
+- **Environment**: `PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1)`, `x86_64`, `pgrx 0.19.5`, `baseniao.so` (`14 MiB`, release LTO thin), standalone `baseniao` CLI (`7.7 MiB`)
+- **Workspace unit tests**: All tests passed with `RUSTFLAGS="-D warnings"` (0 compiler warnings)
+- **PG 19.0 catalog audit**: **29/29** functions verified `provolatile = 'i'` and `proparallel = 's'`
+- **v0.1.0 backward compatibility (`tests/verify.sql`)**: **18/18** core charting groups + `GENERATED ALWAYS AS (...) STORED` sparklines passed (5,000 sparklines in **10.771 ms** across 4 Parallel Workers)
+- **v0.2.0 live verification (`tests/verify_v020.sql`)**:
+  - EXIF + GPS strip: `has_exif=true, exif_tags=7, has_gps=true` (22,752 B) -> `has_exif=false, exif_tags=0, has_gps=false` (21,057 B)
+  - pHash distances: identical=`0`, JPEG recompressed=`0`, resized 320x200=`0`, distinct image=`30`
+  - QR / TWQR / Taiwan E-Invoice QR round-trip: **100% decoded** via `baseniao_qr_decode`
+  - Parallel Query (1,000 rows `baseniao_qr_png`): **170.754 ms** (4-way parallel) vs **565.858 ms** (serial) — **3.31x speedup**
+  - PG 19.0 vs CLI bit-identity: **8/8 operations 100% SHA-256 identical**
+  - CLI multi-core batch (`baseniao batch img-strip-exif -r -j 4` on 200 nested EXIF+GPS JPEGs): **200/200 succeeded in 102.93 ms**
 
 ## License & Third-Party Notices
 
