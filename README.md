@@ -38,6 +38,58 @@ Every PNG below was rendered directly inside `PostgreSQL 19.0 (Debian 19.0-2.pgd
 ### 6. Conversion Funnel — `matcha` (抹茶侘寂)
 ![Developer Adoption Funnel](assets/gallery/06_matcha_funnel.png)
 
+## Colorblind-Friendly / Accessibility Showcase (色盲友善與無障礙視覺展示)
+
+Roughly 1 in 12 men and 1 in 200 women live with some form of color vision deficiency, and production dashboards and printed reports are often viewed in grayscale. A chart that looks clear to its author can become unreadable for a colleague, a customer, or an auditor. For that reason `baseniao 0.1.0` ships two scientific themes dedicated to accessibility: **`okabe_ito`** for categorical series and **`viridis`** for continuous values. Both are rendered below directly inside `PostgreSQL 19.0` at `scale = 2.0`.
+
+### 7. Multi-Series Line Chart — `okabe_ito` (Colorblind-Safe Categorical Palette)
+
+The Okabe–Ito palette separates its series by **blue, orange, bluish green, and vermilion** instead of the classic red/green pairing. Blue and orange stay clearly different under deuteranopia and protanopia (red-green deficiencies), and the four hues also remain distinguishable under tritanopia (blue-yellow deficiency). Each region's line is therefore easy to follow, and the legend swatches match the lines exactly.
+
+![Regional API p95 Latency multi-series line chart in the okabe_ito colorblind-safe theme](assets/gallery/07_okabe_ito_multi_line.png)
+
+```sql
+SELECT baseniao_svg_to_png(
+  baseniao_multi_line_svg(
+    ARRAY['00:00','02:00','04:00','06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00'],
+    '[
+      {"name":"Taipei","values":[42,38,35,40,68,95,112,108,120,134,98,61]},
+      {"name":"Taichung","values":[30,27,25,29,52,74,81,79,88,97,72,45]},
+      {"name":"Kaohsiung","values":[55,51,48,53,70,83,90,86,92,101,110,78]},
+      {"name":"Hualien","values":[18,16,15,17,26,38,44,47,45,41,33,24]}
+    ]'::jsonb,
+    '{"theme":"okabe_ito","title":"Regional API p95 Latency (Okabe-Ito, Colorblind-Safe)","subtitle":"Four regions stay distinct for deuteranopia, protanopia and tritanopia readers","x_label":"Hour of Day","y_label":"p95 Latency (ms)","width":860,"height":480}'::jsonb
+  ),
+  2.0
+);
+```
+
+### 8. Matrix Heatmap — `viridis` (Perceptually Uniform Continuous Scale)
+
+Viridis moves from dark purple through blue and green to yellow with **monotonically increasing luminance**. Because the ordering is carried by brightness rather than by hue alone, low and high cells stay in the same order for readers with any color vision deficiency, and the heatmap remains readable when a report is printed or photocopied in grayscale. Every cell also prints its numeric value with a contrast-aware text color, so the data never depends on color alone.
+
+![Weekly ticket-site load heatmap in the viridis perceptually uniform theme](assets/gallery/08_viridis_heatmap.png)
+
+```sql
+SELECT baseniao_svg_to_png(
+  baseniao_heatmap_svg(
+    ARRAY['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    ARRAY['00-03','03-06','06-09','09-12','12-15','15-18','18-21','21-24'],
+    '[
+      [12, 8, 35, 72, 64, 78, 91, 48],
+      [14, 9, 38, 75, 66, 80, 94, 51],
+      [13, 8, 36, 74, 68, 82, 96, 53],
+      [15, 10, 39, 77, 70, 84, 98, 55],
+      [17, 11, 41, 79, 73, 88, 100, 62],
+      [22, 15, 28, 58, 76, 90, 97, 70],
+      [20, 13, 24, 52, 71, 85, 89, 60]
+    ]'::jsonb,
+    '{"theme":"viridis","title":"Weekly Ticket-Site Load by Time Block (Viridis)","subtitle":"Perceptually uniform luminance stays ordered for every color vision and in grayscale print","x_label":"Time Block","color_bar":true,"width":860,"height":480}'::jsonb
+  ),
+  2.0
+);
+```
+
 ## 16 Built-in Themes (4 Categories)
 
 Query all themes at runtime with `SELECT baseniao_themes();` or inspect any palette with `SELECT baseniao_palette('pitta_nympha');`.
